@@ -4,8 +4,6 @@ Usage:
 python3 gen_api_answer.py --model gpt-3.5-turbo
 """
 import argparse
-import json
-import os
 import time
 import concurrent.futures
 
@@ -13,6 +11,7 @@ import openai
 import shortuuid
 import tqdm
 
+from fastchat.llm_judge._output import append_jsonl
 from fastchat.llm_judge.common import (
     load_questions,
     temperature_config,
@@ -72,9 +71,7 @@ def get_answer(
         "tstamp": time.time(),
     }
 
-    os.makedirs(os.path.dirname(answer_file), exist_ok=True)
-    with open(answer_file, "a") as fout:
-        fout.write(json.dumps(ans) + "\n")
+    append_jsonl(answer_file, ans)
 
 
 if __name__ == "__main__":
