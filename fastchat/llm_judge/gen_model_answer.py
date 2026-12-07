@@ -13,6 +13,7 @@ import shortuuid
 import torch
 from tqdm import tqdm
 
+from fastchat.llm_judge._output import append_jsonl
 from fastchat.llm_judge.common import load_questions, temperature_config
 from fastchat.model import load_model, get_conversation_template
 from fastchat.utils import str_to_torch_dtype
@@ -178,16 +179,14 @@ def get_model_answers(
             choices.append({"index": i, "turns": turns})
 
         # Dump answers
-        os.makedirs(os.path.dirname(answer_file), exist_ok=True)
-        with open(os.path.expanduser(answer_file), "a") as fout:
-            ans_json = {
-                "question_id": question["question_id"],
-                "answer_id": shortuuid.uuid(),
-                "model_id": model_id,
-                "choices": choices,
-                "tstamp": time.time(),
-            }
-            fout.write(json.dumps(ans_json) + "\n")
+        ans_json = {
+            "question_id": question["question_id"],
+            "answer_id": shortuuid.uuid(),
+            "model_id": model_id,
+            "choices": choices,
+            "tstamp": time.time(),
+        }
+        append_jsonl(os.path.expanduser(answer_file), ans_json)
 
 
 def reorg_answer_file(answer_file):
