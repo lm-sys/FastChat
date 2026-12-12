@@ -624,7 +624,7 @@ async def generate_completion_stream_generator(
     model_name = request.model
     id = f"cmpl-{shortuuid.random()}"
     finish_stream_events = []
-    for text in request.prompt:
+    for prompt_index, text in enumerate(request.prompt):
         for i in range(n):
             previous_text = ""
             gen_params = await get_gen_params(
@@ -653,9 +653,8 @@ async def generate_completion_stream_generator(
                     if len(decoded_unicode) > len(previous_text)
                     else previous_text
                 )
-                # todo: index is not apparent
                 choice_data = CompletionResponseStreamChoice(
-                    index=i,
+                    index=prompt_index * n + i,
                     text=delta_text,
                     logprobs=create_openai_logprobs(content.get("logprobs", None)),
                     finish_reason=content.get("finish_reason", None),
