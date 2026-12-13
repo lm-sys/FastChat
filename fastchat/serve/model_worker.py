@@ -300,7 +300,18 @@ class ModelWorker(BaseModelWorker):
         return ret
 
 
-def create_model_worker():
+def str2bool(value):
+    if isinstance(value, bool):
+        return value
+    lower = value.lower()
+    if lower in ("yes", "true", "t", "y", "1"):
+        return True
+    if lower in ("no", "false", "f", "n", "0"):
+        return False
+    raise argparse.ArgumentTypeError(f"Boolean value expected, got {value!r}")
+
+
+def build_model_worker_parser():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", type=str, default="localhost")
     parser.add_argument("--port", type=int, default=21002)
@@ -333,7 +344,12 @@ def create_model_worker():
         help="Overwrite the random seed for each generation.",
     )
     parser.add_argument(
-        "--debug", type=bool, default=False, help="Print debugging messages"
+        "--debug",
+        nargs="?",
+        const=True,
+        type=str2bool,
+        default=False,
+        help="Print debugging messages",
     )
     parser.add_argument(
         "--ssl",
@@ -342,6 +358,11 @@ def create_model_worker():
         default=False,
         help="Enable SSL. Requires OS Environment variables 'SSL_KEYFILE' and 'SSL_CERTFILE'.",
     )
+    return parser
+
+
+def create_model_worker():
+    parser = build_model_worker_parser()
     args = parser.parse_args()
     logger.info(f"args: {args}")
 
