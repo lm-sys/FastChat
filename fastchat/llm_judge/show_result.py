@@ -48,16 +48,9 @@ def display_result_pairwise(args):
     df_all = pd.read_json(input_file, lines=True)
     df_all = df_all[(df_all["g1_winner"] != "error") & (df_all["g2_winner"] != "error")]
 
-    model_list = (
-        df_all["model_1"].unique().tolist() + df_all["model_2"].unique().tolist()
-    )
-    model_list = list(set(model_list))
-
     list_res = []
     # traverse df row by row
     for index, row in df_all.iterrows():
-        if args.model_list is not None and row["model_1"] not in args.model_list:
-            continue
         if args.baseline_model is not None:
             if args.baseline_model not in [row["model_1"], row["model_2"]]:
                 continue
@@ -74,12 +67,14 @@ def display_result_pairwise(args):
             list_res.append({"model": winner, "win": 1, "loss": 0, "tie": 0})
             list_res.append({"model": loser, "win": 0, "loss": 1, "tie": 0})
 
-    df = pd.DataFrame(list_res)
+    df = pd.DataFrame(list_res, columns=["model", "win", "loss", "tie"])
     df = df.groupby(["model"]).sum()
 
     # remove baseline model
     if args.baseline_model is not None:
         df = df[df.index != args.baseline_model]
+    if args.model_list is not None:
+        df = df[df.index.isin(args.model_list)]
     # add win rate
     df["win_rate"] = df["win"] / (df["win"] + df["loss"] + df["tie"])
     df["loss_rate"] = df["loss"] / (df["win"] + df["loss"] + df["tie"])
