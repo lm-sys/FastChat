@@ -364,10 +364,11 @@ SEQUENCE_LENGTH_KEYS = [
 def get_context_length(config):
     """Get the context length of a model from a huggingface model config."""
     rope_scaling = getattr(config, "rope_scaling", None)
+    rope_scaling_factor = 1
     if rope_scaling:
-        rope_scaling_factor = config.rope_scaling["factor"]
-    else:
-        rope_scaling_factor = 1
+        # Llama 3.1 already includes the extended context in max_position_embeddings.
+        if rope_scaling.get("rope_type", rope_scaling.get("type")) != "llama3":
+            rope_scaling_factor = rope_scaling["factor"]
 
     for key in SEQUENCE_LENGTH_KEYS:
         val = getattr(config, key, None)
